@@ -2,6 +2,9 @@ package ru.mipt.bit.platformer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import ru.mipt.bit.platformer.game.Obstacle;
 import java.util.Random;
 import com.badlogic.gdx.Input.Keys;
 import ru.mipt.bit.platformer.game.control.ControlStrategy;
@@ -49,7 +52,7 @@ public final class GameConstruction {
         KeyboardHandler keyboardHandler = new KeyboardHandler(new GdxKeyboard(), commands);
         HealthBarDisplay healthBars = new HealthBarDisplay();
         keyboardHandler.bindOnPress(new ToggleHealthBarsAction(healthBars), Keys.L);
-        KeyboardHandler.ActionGroup movement = keyboardHandler.createGroup(KeyboardHandler.Priority.LAST_PRESSED);
+        Map<Obstacle, ControlStrategy> objectControllers = new LinkedHashMap<>();
         List<ControlStrategy> controllers = new ArrayList<>();
         controllers.add(keyboardHandler);
         float secondsPerTile = 0.4f;
@@ -61,7 +64,10 @@ public final class GameConstruction {
                     case PLAYER:
                         Tank tank = new Tank(position, field, secondsPerTile);
                         field.spawn(tank);
-                        keyboardHandler.createGroup().bind(new ShootAction(tank), Keys.SPACE);
+                        KeyboardHandler playerControls = new KeyboardHandler(new GdxKeyboard(), commands);
+                        objectControllers.put(tank, playerControls);
+                        KeyboardHandler.ActionGroup movement = playerControls.createGroup(KeyboardHandler.Priority.LAST_PRESSED);
+                        playerControls.createGroup().bind(new ShootAction(tank), Keys.SPACE);
                         movement.bind(new MoveAction(tank, Direction.UP), Keys.UP, Keys.W);
                         movement.bind(new MoveAction(tank, Direction.DOWN), Keys.DOWN, Keys.S);
                         movement.bind(new MoveAction(tank, Direction.LEFT), Keys.LEFT, Keys.A);
@@ -78,7 +84,7 @@ public final class GameConstruction {
         }
         List<Tank> aiTanks = new RandomTankSpawner(random, secondsPerTile).spawn(field, level, aiTankCount);
         for (Tank tank : aiTanks) {
-            controllers.add(new RandomController(tank, new ShootAction(tank), commands, random, secondsPerTile));
+            objectControllers.put(tank, new RandomController(tank, new ShootAction(tank), commands, random, secondsPerTile));
         }
 
         Texture firstGrass = new Texture("images/tileGrass1.png");
@@ -108,7 +114,9 @@ public final class GameConstruction {
             throw new IllegalArgumentException("Unsupported drawable: " + object.getClass());
         });
 
-        return new MainCycle(controllers, commands, field, graphics);
+        MainCycle cycle = new MainCycle(controllers, commands, field, graphics);
+        objectControllers.forEach(cycle::control);
+        return cycle;
     }
     private static Texture createHealthBarTexture() {
         Pixmap pixel = new Pixmap(1, 1, Pixmap.Format.RGBA8888);

@@ -11,6 +11,7 @@ import ru.mipt.bit.platformer.game.control.ControlStrategy;
 import ru.mipt.bit.platformer.game.control.RandomController;
 import java.util.Random;
 import ru.mipt.bit.platformer.game.input.KeyboardHandler;
+import ru.mipt.bit.platformer.game.input.CommandQueue;
 import ru.mipt.bit.platformer.game.input.MoveAction;
 import ru.mipt.bit.platformer.game.model.Tank;
 import ru.mipt.bit.platformer.game.model.Tree;
@@ -136,6 +137,88 @@ class MainCycleTest {
 
         assertFalse(tank.isMoving());
         assertFalse(tank.move(Direction.RIGHT));
+    }
+
+    @Test
+    void destroyedTankStopsReceivingAiCommands() {
+        GameField field = new GameField(1, 1);
+        Tank tank = new Tank(new GridPoint2(0, 0), field, 0.4f);
+        field.spawn(tank);
+        int[] shots = {0};
+        CommandQueue commands = new CommandQueue();
+        MainCycle cycle = new MainCycle(Arrays.asList(), commands, field, emptyGraphics());
+        cycle.control(tank, new RandomController(tank, () -> shots[0]++, commands, new Random(42), 0.4f));
+
+        cycle.render(0.4f, null);
+        assertEquals(1, shots[0]);
+        tank.hit(100);
+        cycle.render(0.4f, null);
+        cycle.render(0.4f, null);
+
+        assertEquals(1, shots[0]);
+        cycle.dispose();
+    }
+
+    @Test
+    void removingPlayerKeepsGlobalKeyboardCommandsActive() {
+        GameField field = new GameField(3, 3);
+        Tank player = new Tank(new GridPoint2(0, 0), field, 0.4f);
+        field.spawn(player);
+        boolean[] pressed = {true};
+        int[] toggles = {0};
+        int[] playerActions = {0};
+        KeyboardHandler global = new KeyboardHandler(key -> pressed[0]);
+        global.bindOnPress(() -> toggles[0]++, 1);
+        KeyboardHandler playerControls = new KeyboardHandler(key -> pressed[0]);
+        playerControls.createGroup().bind(() -> playerActions[0]++, 2);
+        MainCycle cycle = new MainCycle(Arrays.asList(global), field, emptyGraphics());
+        cycle.control(player, playerControls);
+
+        cycle.render(0f, null);
+        player.hit(100);
+        pressed[0] = false;
+        cycle.render(0f, null);
+        pressed[0] = true;
+        cycle.render(0f, null);
+
+        assertEquals(2, toggles[0]);
+        assertEquals(1, playerActions[0]);
+        cycle.dispose();
+    }
+
+    @Test
+    void removalDuringControlSkipsRemovedControllerAndClearDisconnectsTheRest() {
+        GameField field = new GameField(3, 3);
+        Tank first = new Tank(new GridPoint2(0, 0), field, 0.4f);
+        Tank second = new Tank(new GridPoint2(1, 0), field, 0.4f);
+        field.spawn(first);
+        field.spawn(second);
+        int[] calls = {0};
+        MainCycle cycle = new MainCycle(Arrays.asList(), field, emptyGraphics());
+        cycle.control(first, deltaTime -> {
+            calls[0]++;
+            field.remove(second);
+        });
+        cycle.control(second, deltaTime -> fail("Removed controller must not run"));
+
+        cycle.render(0f, null);
+        field.clear();
+        cycle.render(0f, null);
+
+        assertEquals(1, calls[0]);
+        cycle.dispose();
+    }
+
+    private Drawable emptyGraphics() {
+        return new Drawable() {
+            @Override
+            public void draw(Batch batch) {
+            }
+
+            @Override
+            public void dispose() {
+            }
+        };
     }
 
     @Test

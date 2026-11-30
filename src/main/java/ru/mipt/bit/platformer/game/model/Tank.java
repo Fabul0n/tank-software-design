@@ -1,6 +1,8 @@
 package ru.mipt.bit.platformer.game.model;
 
 import java.util.Objects;
+import ru.mipt.bit.platformer.game.model.state.TankState;
+import ru.mipt.bit.platformer.game.model.state.LightTankState;
 import ru.mipt.bit.platformer.game.GameObject;
 import ru.mipt.bit.platformer.game.Obstacle;
 import ru.mipt.bit.platformer.game.Direction;
@@ -27,9 +29,10 @@ public class Tank implements GameObject, Obstacle, Movable, Shooter, Damageable 
     private final GridPoint2 movementOrigin;
     private final GridPoint2 movementDestination;
     private float movementProgress = 1f;
+    private TankState state = new LightTankState();
 
     public Tank(GridPoint2 coordinates, GameWorld world, float secondsPerTile) {
-        this(coordinates, world, secondsPerTile, 100, 50, 0.2f, 1f);
+        this(coordinates, world, secondsPerTile, 100, 10, 0.2f, 1f);
     }
 
     public Tank(GridPoint2 coordinates, GameWorld world, float secondsPerTile,
@@ -87,12 +90,12 @@ public class Tank implements GameObject, Obstacle, Movable, Shooter, Damageable 
         if (health <= 0) {
             return;
         }
-        reloadRemaining = Math.max(0f, reloadRemaining - deltaTime);
+        reloadRemaining = Math.max(0f, reloadRemaining - state.advanceReload(deltaTime));
         if (!isMoving()) {
             return;
         }
 
-        movementProgress = MathUtils.clamp(movementProgress + deltaTime / secondsPerTile, 0f, 1f);
+        movementProgress = MathUtils.clamp(movementProgress + state.advanceMovement(deltaTime, secondsPerTile), 0f, 1f);
         if (!isMoving()) {
             coordinates.set(movementDestination);
         }
@@ -110,7 +113,7 @@ public class Tank implements GameObject, Obstacle, Movable, Shooter, Damageable 
 
     @Override
     public void shoot() {
-        if (health <= 0 || reloadRemaining > 0f) {
+        if (health <= 0 || reloadRemaining > 0f || !state.canShoot()) {
             return;
         }
         reloadRemaining = reloadSeconds;
@@ -131,6 +134,8 @@ public class Tank implements GameObject, Obstacle, Movable, Shooter, Damageable 
         health -= damage;
         if (health <= 0) {
             world.remove(this);
+        } else {
+            state = state.onDamage(healthFraction());
         }
     }
 

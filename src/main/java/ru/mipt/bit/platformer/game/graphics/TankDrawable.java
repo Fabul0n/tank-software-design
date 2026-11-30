@@ -10,6 +10,9 @@ import com.badlogic.gdx.math.Rectangle;
 import ru.mipt.bit.platformer.game.model.EntityMovement;
 import ru.mipt.bit.platformer.game.model.Tank;
 
+/**
+ * libGDX presentation adapter for Tank movement snapshots, using the infrastructure Drawable contract.
+ */
 public class TankDrawable implements Drawable {
     private final Tank tank;
     private final TextureRegion textureRegion;

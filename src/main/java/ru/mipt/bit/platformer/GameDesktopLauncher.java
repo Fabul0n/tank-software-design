@@ -19,6 +19,10 @@ import ru.mipt.bit.platformer.level.LevelSource;
 import ru.mipt.bit.platformer.level.RandomLevelSource;
 import static com.badlogic.gdx.graphics.GL20.GL_COLOR_BUFFER_BIT;
 
+/**
+ * Infrastructure driving adapter: translates the libGDX lifecycle into game-cycle calls.
+ * CLI arguments select a LevelSource adapter; GameConstruction assembles the dependencies.
+ */
 public class GameDesktopLauncher extends ApplicationAdapter {
     private static final int TILE_SIZE = 128;
     private final LevelLayout level;

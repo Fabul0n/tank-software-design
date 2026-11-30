@@ -10,6 +10,9 @@ import com.badlogic.gdx.math.Rectangle;
 import ru.mipt.bit.platformer.game.model.EntityMovement;
 import ru.mipt.bit.platformer.game.model.Tree;
 
+/**
+ * libGDX presentation adapter for Tree snapshots, using the infrastructure Drawable contract.
+ */
 public class TreeDrawable implements Drawable {
     private final Tree tree;
     private final TextureRegion textureRegion;

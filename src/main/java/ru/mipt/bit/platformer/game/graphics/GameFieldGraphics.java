@@ -12,6 +12,10 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import ru.mipt.bit.platformer.game.GameField;
 
+/**
+ * Presentation adapter for FieldListener: maintains libGDX drawables from domain events.
+ * It currently subscribes to concrete GameField; a separate observable-field port would remove that coupling.
+ */
 public class GameFieldGraphics implements Drawable, FieldListener {
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer mapRenderer;

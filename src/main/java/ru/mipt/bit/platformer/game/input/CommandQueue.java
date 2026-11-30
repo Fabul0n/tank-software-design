@@ -5,6 +5,10 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.function.Consumer;
 
+/**
+ * Application command dispatcher implementing the Consumer&lt;Action&gt; submission port.
+ * Executes queued use cases after all input adapters have selected their commands.
+ */
 public final class CommandQueue implements Consumer<Action> {
     private final Queue<Action> commands = new ArrayDeque<>();
 

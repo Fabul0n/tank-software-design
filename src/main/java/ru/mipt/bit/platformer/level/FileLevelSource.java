@@ -7,6 +7,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Infrastructure adapter for LevelSource: converts a UTF-8 file into LevelLayout.
+ */
 public final class FileLevelSource implements LevelSource {
     private final Path path;
 

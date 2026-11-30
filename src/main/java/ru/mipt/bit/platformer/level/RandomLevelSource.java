@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
+/**
+ * Procedural adapter for LevelSource: generates LevelLayout in memory without file access.
+ */
 public final class RandomLevelSource implements LevelSource {
     private final int widthInTiles;
     private final int heightInTiles;

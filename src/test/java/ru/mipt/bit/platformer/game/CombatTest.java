@@ -12,6 +12,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CombatTest {
     @Test
+    void defaultBulletsDestroyDefaultTankOnTenthHit() {
+        GameField field = new GameField(4, 3);
+        Tank shooter = new Tank(new GridPoint2(1, 1), field, 0.4f);
+        Tank target = new Tank(new GridPoint2(2, 1), field, 0.4f);
+        field.spawn(shooter);
+        field.spawn(target);
+        List<Obstacle> active = observe(field);
+        for (int hit = 1; hit <= 9; hit++) {
+            shooter.shoot();
+            assertTrue(active.contains(target));
+            assertEquals((100 - hit * 10) / 100f, target.healthFraction(), 0.00001f);
+            shooter.update(1f);
+        }
+        shooter.shoot();
+        assertFalse(active.contains(target));
+        assertEquals(0f, target.healthFraction());
+    }
+
+    @Test
     void adjacentTargetTakesConfiguredDamageAndDiesAtZero() {
         GameField field = new GameField(8, 3);
         Tank shooter = tank(field, 1, 1, 100, 20);

@@ -12,6 +12,10 @@ import ru.mipt.bit.platformer.game.Movable;
 import ru.mipt.bit.platformer.game.input.Action;
 import ru.mipt.bit.platformer.game.input.MoveAction;
 
+/**
+ * Autonomous driving adapter: selects movement or shooting commands and submits them to Consumer&lt;Action&gt;.
+ * The movement rules remain in the domain, behind Movable.
+ */
 public final class RandomController implements ControlStrategy {
     private final Movable movable;
     private final Action shootAction;

@@ -9,6 +9,10 @@ import java.util.function.Consumer;
 import ru.mipt.bit.platformer.game.input.keyboard.Keyboard;
 import ru.mipt.bit.platformer.game.control.ControlStrategy;
 
+/**
+ * Driving input adapter: converts keyboard bindings into commands sent to Consumer&lt;Action&gt;.
+ * Keyboard abstracts the platform; command creation does not execute domain logic when a queue is supplied.
+ */
 public class KeyboardHandler implements ControlStrategy {
     private final Keyboard keyboard;
     private final Consumer<Action> commands;

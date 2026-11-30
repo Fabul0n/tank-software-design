@@ -8,6 +8,9 @@ import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 import ru.mipt.bit.platformer.game.model.Bullet;
 
+/**
+ * libGDX presentation adapter for Bullet snapshots, using the infrastructure Drawable contract.
+ */
 public final class BulletDrawable implements Drawable {
     private final Bullet bullet;
     private final Texture texture;

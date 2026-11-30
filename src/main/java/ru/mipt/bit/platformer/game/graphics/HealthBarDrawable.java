@@ -7,6 +7,10 @@ import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 import ru.mipt.bit.platformer.game.model.Tank;
 
+/**
+ * Presentation decorator around a Drawable adapter.
+ * Adds health visualization without changing the wrapped renderer or the domain.
+ */
 public final class HealthBarDrawable implements Drawable {
     private final Drawable wrapped;
     private final Tank tank;
